@@ -1,0 +1,234 @@
+THis file temp.md in a temproray file made by me just to store the informaition and details related to the docs. like below
+
+# tests (jest/mocha) — optional for hackathon
+
+
+---
+
+Hackathon Backend Documentation
+
+1. Project Overview
+
+This backend is a **Node.js + Express.js + MongoDB** REST API project with JWT authentication.
+It provides basic **user authentication**, **CRUD operations** on a sample `Example` model, and is designed to be **developer-friendly and easy to debug**.
+
+Key Features:
+
+* MongoDB Atlas / Local connection
+* JWT-based authentication
+* Request validation with Joi
+* Centralized error handling
+* Logger-friendly and structured routes
+* Supports `/api/users`, `/api/data`, and `/api/auth` routes
+
+**Limitations:
+
+* No advanced caching
+* No real-time features (WebSocket)
+* No rate limiting or brute-force protection (can be added later)
+* Requires correct `.env` configuration
+
+---
+
+## 2. Folder Structure
+
+```
+project-root/
+├─ .env                  # Environment variables
+├─ package.json
+├─ package-lock.json
+├─ server.js             # App entry point
+├─ config/
+│   └─ db.js             # MongoDB connection logic
+├─ controllers/
+│   ├─ userController.js
+│   └─ dataController.js
+├─ models/
+│   ├─ User.js
+│   └─ ExampleModel.js
+├─ routes/
+│   ├─ index.js           # combines all routes
+│   ├─ users.js           # /api/users routes
+│   ├─ data.js            # /api/data routes
+│   └─ authRoutes.js      # /api/auth routes
+├─ middleware/
+│   ├─ errorHandler.js    # centralized error handling
+│   ├─ validateInput.js   # request validation
+│   └─ auth.js            # JWT authentication
+├─ utils/
+│   └─ logger.js          # optional logger helper
+└─ tests/                 # optional test cases
+```
+
+---
+
+## 3. Environment Setup
+
+### `.env` file
+
+```env
+PORT=5000
+
+# MongoDB URI (replace <password> with actual password)
+MONGODB_URI=mongodb+srv://hackathon_user:<password>@hackathondb.do0byjo.mongodb.net/hackathon_db
+
+# JWT Secret for signing tokens
+JWT_SECRET=super_secret_key_123
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Start Server (development)
+
+```bash
+npm run dev
+```
+
+* Server listens on `http://localhost:5000`
+* Health check: `GET /` → `{ "status": "ok", "timestamp": "..." }`
+
+---
+
+## 4. MongoDB Connection
+
+* Supports **MongoDB Atlas** or local MongoDB.
+* Automatic retries up to 5 times in case of connection failure.
+* Logs connection state (connected, disconnected, reconnected).
+
+**File:** `config/db.js`
+**Usage:** Called in `server.js` before starting the server.
+
+---
+
+## 5. Middleware
+
+### 5.1 `auth.js` (JWT)
+
+* Protects routes using `requireAuth()`.
+* Can attach full user document: `requireAuth({ attachUserDoc: true })`.
+* Returns `401` if token missing or invalid.
+
+### 5.2 `validateInput.js`
+
+* Uses Joi schemas to validate POST/PUT request bodies.
+* Sends `400 Bad Request` on invalid input.
+
+### 5.3 `errorHandler.js`
+
+* Catches all uncaught errors.
+* Sends structured JSON responses with error message.
+
+---
+
+## 6. Routes & Endpoints
+
+### 6.1 Health Check
+
+* **GET /**
+
+  ```json
+  { "status": "ok", "timestamp": "2025-08-24T06:19:24.498Z" }
+  ```
+
+### 6.2 Auth Routes (`/api/auth`)
+
+* **POST /login**
+  Request:
+
+  ```json
+  {
+    "email": "test@example.com",
+    "password": "123456"
+  }
+  ```
+
+  Response:
+
+  ```json
+  {
+    "success": true,
+    "token": "<JWT_TOKEN>"
+  }
+  ```
+
+* **POST /register** (if implemented)
+  Request:
+
+  ```json
+  {
+    "username": "testuser",
+    "email": "test@example.com",
+    "password": "123456"
+  }
+  ```
+
+### 6.3 Users Routes (`/api/users`)
+
+* **POST /register** → register new user
+* **POST /login** → login and get JWT
+* **GET /profile** → protected route, requires JWT
+
+### 6.4 Data Routes (`/api/data`)
+
+* **POST /** → Create new item (requires JWT)
+
+* **GET /** → Get all items
+
+* **GET /\:id** → Get item by ID
+
+* **PUT /\:id** → Update item (requires JWT)
+
+* **DELETE /\:id** → Delete item (requires JWT)
+
+* Additional test routes for quick endpoint testing:
+
+  * GET `/all`
+  * POST `/add`
+  * PUT `/update/:id`
+  * DELETE `/delete/:id`
+
+---
+
+## 7. Testing with Postman
+
+### JWT-Protected Endpoints
+
+1. First login or register → get JWT token.
+2. In Postman, add **Authorization Header**:
+
+```
+Key: Authorization
+Value: Bearer <JWT_TOKEN>
+```
+
+3. Access protected routes like `/api/users/profile` or `/api/data`.
+
+### Public Endpoints
+
+* Health check `/`
+* GET `/api/data` or test endpoints `/api/data/all`
+
+---
+
+## 8. Developer Notes
+
+* Code is **modular**: separate files for controllers, routes, models.
+* **Errors are centralized**: any uncaught error will not crash the server.
+* Use `morgan` for HTTP request logs.
+* Joi validation ensures clean and safe data.
+* JWT secret is loaded from `.env`.
+
+---
+
+## 9. Debugging Tips
+
+* Ensure `.env` file exists and `MONGODB_URI` is correct.
+* If DB fails to connect, server will still run with fallback logs.
+* Use Postman to test endpoints before integrating frontend.
+* All async errors handled with `express-async-errors`.
+
+---
